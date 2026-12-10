@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PodRec</title>
+<style>
+  :root{--bg:#0d0d0d;--panel:#181818;--line:#2c2c2c;--gold:#e0b84c;--text:#eee;--mut:#999;--red:#e5484d}
+  *{box-sizing:border-box} html,body{height:100%} body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,sans-serif;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header b{color:var(--gold);flex:1;user-select:none}
+  main{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  select,button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+  button:hover{border-color:var(--gold)} button.primary{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
+  button.rec{background:var(--red);border-color:var(--red);font-weight:600} button:disabled{opacity:.4;cursor:default}
+  label{display:flex;gap:6px;align-items:center;color:var(--mut)} label:has(input:checked){color:var(--text)}
+  #stage{flex:1;min-height:0;background:#000;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  #stage img,#stage video.play{max-width:100%;max-height:100%} #empty{color:var(--mut);text-align:center;padding:0 16px}
+  #cam{position:absolute;left:10px;bottom:10px;width:110px;height:110px;border-radius:50%;object-fit:cover;transform:scaleX(-1);border:2px solid var(--gold);display:none}
+  #timer{font-variant-numeric:tabular-nums;color:var(--red);font-weight:600;min-width:56px}
+  .hint{color:var(--mut);font-size:12px}
+</style></head>
+<body>
+<header><b>● PodRec</b><span class="hint" id="keyHint">Shift+Ctrl+X to show/hide</span>
+  <span id="desk" class="row"><label><input type="checkbox" id="pin"> Keep on top</label><button id="hide">Hide</button><button id="quit">Quit</button></span></header>
+<main>
+  <div class="row">
+    <label><input type="checkbox" id="mic" checked> Microphone</label>
+    <label><input type="checkbox" id="camOn"> Camera</label>
+    <label id="sysLbl"><input type="checkbox" id="sys"> System audio</label>
+    <label>Format <select id="fmt"><option value="mp4">MP4</option><option value="webm">WebM</option></select></label>
+  </div>
+  <div class="row">
+    <button id="shot" class="primary">📸 Screenshot</button>
+    <button id="rec" class="rec">⏺ Record</button>
+    <button id="pause" disabled>⏸ Pause</button>
+    <button id="stop" disabled>⏹ Stop</button>
+    <span id="timer">00:00</span>
+  </div>
+  <div id="stage"><span id="empty">Take a screenshot or start recording.</span><video id="cam" autoplay muted playsinline></video></div>
+  <div class="row"><button id="dl" disabled>⬇ Download</button><button id="copy" disabled>Copy image</button><span class="hint" id="status"></span></div>
+</main>
+<script src="renderer.js"></script>
+</body></html>
