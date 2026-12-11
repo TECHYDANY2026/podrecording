@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PodRec</title>
+<style>
+  :root{--bg:#0d0d0d;--panel:#181818;--line:#2c2c2c;--gold:#e0b84c;--text:#eee;--mut:#999;--red:#e5484d}
+  *{box-sizing:border-box} html,body{height:100%} body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header b{color:var(--gold);flex:1}
+  main{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+  .row,.toolbar,.grp{display:flex;gap:8px;align-items:center}
+  .row,.toolbar{flex-wrap:wrap}
+  select,button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+  button:hover{border-color:var(--gold)} button.primary{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
+  button.rec{background:var(--red);border-color:var(--red);font-weight:600} button:disabled{opacity:.4;cursor:default}
+  button.tog.on,.seg button.on{border-color:var(--gold);color:var(--gold)}
+  .seg{display:flex} .seg button:first-child{border-radius:8px 0 0 8px} .seg button:last-child{border-radius:0 8px 8px 0;border-left:0}
+  label{display:flex;gap:6px;align-items:center;color:var(--mut)} label:has(input:checked){color:var(--text)}
+  #stage{flex:1;min-height:0;background:#000;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  #stage img,#stage video.play{max-width:100%;max-height:100%} #empty{color:var(--mut);text-align:center;padding:0 16px}
+  #cam{position:fixed;left:24px;bottom:70px;width:110px;height:110px;border-radius:50%;object-fit:cover;transform:scaleX(-1);border:2px solid var(--gold);display:none;z-index:2}
+  .timer{font-variant-numeric:tabular-nums;color:var(--red);font-weight:600;min-width:56px}
+  .hint{color:var(--mut);font-size:12px}
+  #grip,#bClose{display:none} #grip{cursor:grab;color:var(--mut);padding:0 4px;user-select:none}
+  .rtools{display:none} body.recording .rtools{display:flex} body.recording .itools{display:none}
+  /* compact quick-capture bar */
+  body.bar header,body.bar #stage,body.bar .foot,body.bar .fullOnly{display:none}
+  body.bar main{padding:10px} body.bar .toolbar{flex-wrap:nowrap;white-space:nowrap}
+  body.bar #grip,body.bar #bClose{display:inline-block} body.bar #cam{left:-10000px}
+</style></head>
+<body>
+<header><b>● PodRec</b><span class="hint" id="keyHint">Shift+Ctrl+X opens the quick-capture bar</span>
+  <span id="desk" class="row"><label><input type="checkbox" id="pin"> Keep on top</label><button id="hide">Hide</button><button id="quit">Quit</button></span></header>
+<main>
+  <div class="toolbar" data-tauri-drag-region>
+    <span id="grip" data-tauri-drag-region title="Drag to move">⠿</span>
+    <div class="grp itools">
+      <button id="shot" class="primary">📸 Screenshot</button>
+      <button id="rec" class="rec">⏺ Record</button>
+      <div class="seg" id="areaSeg">
+        <button id="aScreen" class="on" title="Pick a whole screen or a window">🖥 Screen</button>
+        <button id="aArea" title="Drag a box over the part you want">⬚ Area</button>
+      </div>
+      <button id="mic" class="tog on" title="Microphone">🎤</button>
+      <button id="camOn" class="tog" title="Camera bubble">📷</button>
+      <label class="fullOnly" id="sysLbl"><input type="checkbox" id="sys"> System audio</label>
+      <label class="fullOnly">Format <select id="fmt"><option value="mp4">MP4</option><option value="webm">WebM</option></select></label>
+    </div>
+    <div class="grp rtools"><span class="timer" id="timer">00:00</span><button id="pause">⏸ Pause</button><button id="stop" class="rec">⏹ Stop</button></div>
+    <button id="bClose" title="Hide (Esc)">✕</button>
+  </div>
+  <div id="stage"><span id="empty">Press Shift+Ctrl+X anywhere to take a screenshot or start recording.</span></div>
+  <video id="cam" autoplay muted playsinline></video>
+  <div class="row foot"><button id="dl" disabled>⬇ Download</button><button id="copy" disabled>Copy image</button><span class="hint" id="status"></span></div>
+</main>
+<script src="renderer.js"></script>
+</body></html>

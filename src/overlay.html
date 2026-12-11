@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Select area</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;cursor:crosshair;user-select:none;font:14px system-ui,sans-serif;background:transparent}
+  #dim{position:fixed;inset:0;background:rgba(0,0,0,.30)}
+  #hint{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#181818;color:#eee;padding:8px 14px;border-radius:8px;border:1px solid #e0b84c}
+  #box{position:fixed;display:none;border:2px solid #e0b84c;box-shadow:0 0 0 9999px rgba(0,0,0,.40);background:transparent}
+  #size{position:absolute;left:0;top:-26px;background:#181818;color:#e0b84c;padding:2px 8px;border-radius:6px;font-size:12px;white-space:nowrap}
+</style></head>
+<body>
+<div id="dim"></div>
+<div id="hint">Drag to choose the area &nbsp;·&nbsp; Esc or right-click to cancel</div>
+<div id="box"><span id="size"></span></div>
+<script>
+  const invoke = (c, a) => window.__TAURI__.core.invoke(c, a);
+  const box = document.getElementById('box'), size = document.getElementById('size'), dim = document.getElementById('dim');
+  let sx, sy, drag = false, rect = null;
+  const cancel = () => invoke('region_cancel');
+  addEventListener('contextmenu', e => { e.preventDefault(); cancel(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') cancel(); });
+  addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    drag = true; sx = e.clientX; sy = e.clientY; dim.style.display = 'none';
+    document.getElementById('hint').style.display = 'none'; box.style.display = 'block'; move(e);
+  });
+  addEventListener('mousemove', e => { if (drag) move(e); });
+  function move(e) {
+    const x = Math.min(sx, e.clientX), y = Math.min(sy, e.clientY), w = Math.abs(e.clientX - sx), h = Math.abs(e.clientY - sy);
+    rect = { x, y, w, h };
+    Object.assign(box.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    size.textContent = Math.round(w * devicePixelRatio) + ' × ' + Math.round(h * devicePixelRatio);
+  }
+  addEventListener('mouseup', () => {
+    if (!drag) return; drag = false;
+    if (!rect || rect.w < 12 || rect.h < 12) return cancel();
+    const W = innerWidth, H = innerHeight;
+    invoke('region_done', { x: rect.x / W, y: rect.y / H, w: rect.w / W, h: rect.h / H });
+  });
+</script>
+</body></html>
